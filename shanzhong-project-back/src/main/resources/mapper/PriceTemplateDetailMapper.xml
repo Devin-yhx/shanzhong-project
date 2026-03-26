@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shanzhong.shanzhongprojectback.mapper.PriceTemplateDetailMapper">
+
+    <resultMap id="BaseResultMap" type="com.shanzhong.shanzhongprojectback.model.entity.PriceTemplateDetail">
+            <id property="id" column="id" />
+            <result property="templateId" column="templateId" />
+            <result property="productId" column="productId" />
+            <result property="settlementPrice" column="settlementPrice" />
+            <result property="editTime" column="editTime" />
+            <result property="createTime" column="createTime" />
+            <result property="updateTime" column="updateTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,templateId,productId,settlementPrice,editTime,createTime,updateTime
+    </sql>
+
+    <!-- 价格模板明细VO结果映射 -->
+    <resultMap id="PriceTemplateDetailVOResultMap" type="com.shanzhong.shanzhongprojectback.model.vo.PriceTemplateDetailVO">
+        <id property="id" column="id" />
+        <result property="templateId" column="templateId" />
+        <result property="productId" column="productId" />
+        <result property="brandName" column="brandName" />
+        <result property="modelName" column="modelName" />
+        <result property="settlementPrice" column="settlementPrice" />
+    </resultMap>
+
+    <!-- 获取模板下属商品及价格列表 -->
+    <select id="selectDetailListByTemplateId" resultMap="PriceTemplateDetailVOResultMap">
+        SELECT
+            ptd.id,
+            ptd.templateId,
+            ptd.productId,
+            p.brandName,
+            p.modelName,
+            ptd.settlementPrice
+        FROM priceTemplateDetail ptd
+        LEFT JOIN product p ON ptd.productId = p.id AND p.isDelete = 0
+        WHERE ptd.templateId = #{templateId}
+        ORDER BY p.brandName, p.modelName
+    </select>
+</mapper>

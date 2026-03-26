@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shanzhong.shanzhongprojectback.mapper.OutletPriceMappingMapper">
+
+    <resultMap id="BaseResultMap" type="com.shanzhong.shanzhongprojectback.model.entity.OutletPriceMapping">
+            <id property="id" column="id" />
+            <result property="outletId" column="outletId" />
+            <result property="templateId" column="templateId" />
+            <result property="applyMonth" column="applyMonth" />
+            <result property="editTime" column="editTime" />
+            <result property="createTime" column="createTime" />
+            <result property="updateTime" column="updateTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,outletId,templateId,applyMonth,editTime,createTime,updateTime
+    </sql>
+
+    <!-- 查询网点绑价列表（左外连接查询） -->
+    <select id="selectOutletMappingPage" resultType="com.shanzhong.shanzhongprojectback.model.vo.OutletMappingVO">
+        SELECT 
+            o.id as outletId,
+            o.outletName,
+            o.city,
+            o.contactPerson,
+            o.contactPhone,
+            o.status as outletStatus,
+            opm.id as mappingId,
+            opm.templateId,
+            opm.applyMonth,
+            pt.templateName,
+            pt.remark as templateRemark,
+            opm.createTime as bindTime,
+            opm.updateTime
+        FROM outlet o
+        LEFT JOIN outletPriceMapping opm ON o.id = opm.outletId
+        LEFT JOIN priceTemplate pt ON opm.templateId = pt.id
+        WHERE o.isDelete = 0
+        <if test="request.outletName != null and request.outletName != ''">
+            AND o.outletName LIKE CONCAT('%', #{request.outletName}, '%')
+        </if>
+        <if test="request.city != null and request.city != ''">
+            AND o.city = #{request.city}
+        </if>
+        <if test="request.templateName != null and request.templateName != ''">
+            AND pt.templateName LIKE CONCAT('%', #{request.templateName}, '%')
+        </if>
+        <if test="request.bindStatus != null">
+            <choose>
+                <when test="request.bindStatus == 0">
+                    AND opm.id IS NULL
+                </when>
+                <when test="request.bindStatus == 1">
+                    AND opm.id IS NOT NULL
+                </when>
+            </choose>
+        </if>
+        <if test="request.applyMonth != null and request.applyMonth != ''">
+            AND opm.applyMonth = #{request.applyMonth}
+        </if>
+        ORDER BY o.createTime DESC
+    </select>
+
+    <!-- 根据网点ID查询绑定关系 -->
+    <select id="selectByOutletId" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM outletPriceMapping
+        WHERE outletId = #{outletId}
+        LIMIT 1
+    </select>
+
+    <!-- 批量查询网点绑定关系 -->
+    <select id="selectByOutletIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM outletPriceMapping
+        WHERE outletId IN
+        <foreach collection="outletIds" item="outletId" open="(" separator="," close=")">
+            #{outletId}
+        </foreach>
+    </select>
+</mapper>

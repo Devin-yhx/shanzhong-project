@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shanzhong.shanzhongprojectback.mapper.OrderMapper">
+
+    <resultMap id="BaseResultMap" type="com.shanzhong.shanzhongprojectback.model.entity.Order">
+        <id property="id" column="id"/>
+        <result property="orderNo" column="orderNo"/>
+        <result property="importBatchNo" column="importBatchNo"/>
+        <result property="applyMonth" column="applyMonth"/>
+        <result property="outletId" column="outletId"/>
+        <result property="outletName" column="outletName"/>
+        <result property="sourceId" column="sourceId"/>
+        <result property="sourceName" column="sourceName"/>
+        <result property="productId" column="productId"/>
+        <result property="modelName" column="modelName"/>
+        <result property="quantity" column="quantity"/>
+        <result property="brandName" column="brandName"/>
+        <result property="installTime" column="installTime"/>
+        <result property="contactPerson" column="contactPerson"/>
+        <result property="contactPhone" column="contactPhone"/>
+        <result property="contactAddress" column="contactAddress"/>
+        <result property="totalAmount" column="totalAmount"/>
+        <result property="matchStatus" column="matchStatus"/>
+        <result property="matchRemark" column="matchRemark"/>
+        <result property="reconcileStatus" column="reconcileStatus"/>
+        <result property="financeId" column="financeId"/>
+        <result property="creatorId" column="creatorId"/>
+        <result property="editorId" column="editorId"/>
+        <result property="editTime" column="editTime"/>
+        <result property="createTime" column="createTime"/>
+        <result property="updateTime" column="updateTime"/>
+        <result property="isDelete" column="isDelete"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,orderNo,importBatchNo,applyMonth,outletId,outletName,sourceId,sourceName,productId,modelName,quantity,brandName,installTime,contactPerson,contactPhone,contactAddress,totalAmount,matchStatus,matchRemark,reconcileStatus,financeId,creatorId,editorId,editTime,createTime,updateTime,isDelete
+    </sql>
+
+    <!-- 分页查询订单VO -->
+    <select id="selectOrderVOPage" resultType="com.shanzhong.shanzhongprojectback.model.vo.OrderVO">
+        SELECT 
+            o.id,
+            o.orderNo,
+            o.importBatchNo,
+            o.applyMonth,
+            o.outletId,
+            o.outletName,
+            o.sourceId,
+            o.sourceName,
+            o.productId,
+            o.modelName,
+            o.quantity,
+            o.brandName,
+            o.installTime,
+            o.contactPerson,
+            o.contactPhone,
+            o.contactAddress,
+            o.totalAmount,
+            o.matchStatus,
+            o.matchRemark,
+            o.reconcileStatus,
+            o.financeId,
+            o.creatorId,
+            o.editorId,
+            o.editTime,
+            o.createTime,
+            o.updateTime,
+            us.userName as creatorName,
+            ue.userName as editorName,
+            uf.userName as financeName,
+            CASE o.matchStatus
+                WHEN 'UNMATCHED' THEN '未匹配'
+                WHEN 'MATCHED' THEN '已匹配'
+                WHEN 'LOCKED' THEN '已锁定'
+                ELSE o.matchStatus
+            END as matchStatusText,
+            CASE o.reconcileStatus
+                WHEN 0 THEN '未核对'
+                WHEN 1 THEN '已核对无误'
+                WHEN 2 THEN '异常/有差异'
+                ELSE CONCAT('状态:', o.reconcileStatus)
+            END as reconcileStatusText
+        FROM installorder o
+        LEFT JOIN user us ON o.creatorId = us.id AND us.isDelete = 0
+        LEFT JOIN user ue ON o.editorId = ue.id AND ue.isDelete = 0
+        LEFT JOIN user uf ON o.financeId = uf.id AND uf.isDelete = 0
+        WHERE o.isDelete = 0
+        <if test="query.orderNo != null and query.orderNo != ''">
+            AND o.orderNo = #{query.orderNo}
+        </if>
+        <if test="query.importBatchNo != null and query.importBatchNo != ''">
+            AND o.importBatchNo = #{query.importBatchNo}
+        </if>
+        <if test="query.applyMonth != null and query.applyMonth != ''">
+            AND o.applyMonth = #{query.applyMonth}
+        </if>
+        <if test="query.outletId != null">
+            AND o.outletId = #{query.outletId}
+        </if>
+        <if test="query.sourceId != null">
+            AND o.sourceId = #{query.sourceId}
+        </if>
+        <if test="query.productId != null">
+            AND o.productId = #{query.productId}
+        </if>
+        <if test="query.brandName != null and query.brandName != ''">
+            AND o.brandName = #{query.brandName}
+        </if>
+        <if test="query.modelName != null and query.modelName != ''">
+            AND o.modelName = #{query.modelName}
+        </if>
+        <if test="query.matchStatus != null and query.matchStatus != ''">
+            AND o.matchStatus = #{query.matchStatus}
+        </if>
+        <if test="query.contactPerson != null and query.contactPerson != ''">
+            AND o.contactPerson = #{query.contactPerson}
+        </if>
+        <if test="query.installTimeStart != null">
+            AND o.installTime >= #{query.installTimeStart}
+        </if>
+        <if test="query.installTimeEnd != null">
+            AND o.installTime &lt;= #{query.installTimeEnd}
+        </if>
+        <if test="query.reconcileStatus != null">
+            AND o.reconcileStatus = #{query.reconcileStatus}
+        </if>
+        <if test="query.financeId != null">
+            AND o.financeId = #{query.financeId}
+        </if>
+        <if test="query.creatorId != null">
+            AND o.creatorId = #{query.creatorId}
+        </if>
+        <if test="query.editorId != null">
+            AND o.editorId = #{query.editorId}
+        </if>
+        <if test="query.createTimeStart != null">
+            AND o.createTime >= #{query.createTimeStart}
+        </if>
+        <if test="query.createTimeEnd != null">
+            AND o.createTime &lt;= #{query.createTimeEnd}
+        </if>
+        ORDER BY o.createTime DESC
+    </select>
+
+</mapper>

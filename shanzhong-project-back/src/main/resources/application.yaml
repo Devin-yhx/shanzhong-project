@@ -1,0 +1,42 @@
+server:
+  port: 8396
+  servlet:
+    context-path: /api
+spring:
+  application:
+    name: shanzhong-project-back
+  # 数据库配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/shanzhong
+    username: root
+    password: Devin3613///
+  # 时间格式配置
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+#MyBatis-plus 配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: false
+    # 仅在开发环境开启日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+#  global-config:
+#    db-config:
+      # 逻辑删除配置已移除，改为在需要逻辑删除的实体类上单独配置 @TableLogic 注解
+      # logic-delete-field: isDelete
+      # logic-delete-value: 1
+      # logic-not-delete-value: 0
+
+# 接口文档配置
+knife4j:
+  enable: true
+  openapi:
+    title: "接口文档"
+    version: 1.0
+    group:
+      default:
+        api-rule: package
+        api-rule-resources:
+          - com.shanzhong.shanzhongprojectback.controller

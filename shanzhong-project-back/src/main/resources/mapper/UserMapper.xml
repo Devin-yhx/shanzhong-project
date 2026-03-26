@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shanzhong.shanzhongprojectback.mapper.UserMapper">
+
+    <resultMap id="BaseResultMap" type="com.shanzhong.shanzhongprojectback.model.entity.User">
+            <id property="id" column="id" />
+            <result property="userPhone" column="userPhone" />
+            <result property="userPassword" column="userPassword" />
+            <result property="userName" column="userName" />
+            <result property="userAvatar" column="userAvatar" />
+            <result property="userProfile" column="userProfile" />
+            <result property="userRole" column="userRole" />
+            <result property="outletId" column="outletId" />
+            <result property="status" column="status" />
+            <result property="editTime" column="editTime" />
+            <result property="createTime" column="createTime" />
+            <result property="updateTime" column="updateTime" />
+            <result property="isDelete" column="isDelete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,userPhone,userPassword,userName,userAvatar,userProfile,
+        userRole,outletId,status,editTime,createTime,updateTime,isDelete
+    </sql>
+</mapper>
